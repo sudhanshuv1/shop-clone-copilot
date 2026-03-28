@@ -1,0 +1,221 @@
+"use client";
+
+import { useState, FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import type { UserRole } from "@/lib/types";
+
+export default function SignUpPage() {
+  const { signUp } = useAuth();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState<UserRole>("buyer");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  function validate(): boolean {
+    const next: Record<string, string> = {};
+
+    if (!name.trim()) next.name = "Name is required";
+    if (!email.trim()) {
+      next.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      next.email = "Enter a valid email address";
+    }
+    if (!password) {
+      next.password = "Password is required";
+    } else if (password.length < 6) {
+      next.password = "Password must be at least 6 characters";
+    }
+    if (!confirmPassword) {
+      next.confirmPassword = "Please confirm your password";
+    } else if (password !== confirmPassword) {
+      next.confirmPassword = "Passwords do not match";
+    }
+
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!validate()) return;
+
+    setSubmitting(true);
+    const result = await signUp(name, email, "", password, role);
+    setSubmitting(false);
+
+    if (result.success) {
+      router.push("/");
+    } else {
+      setErrors({ email: result.error ?? "Sign up failed" });
+    }
+  }
+
+  return (
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <Link href="/" className="block text-center text-2xl font-bold font-heading text-gray-900 mb-8">
+          eBay
+        </Link>
+
+        {/* Card */}
+        <div className="shadow-lg rounded-xl border border-[var(--color-border)] p-8">
+          <h1 className="text-xl font-semibold font-heading text-gray-900 mb-6">
+            Create Account
+          </h1>
+
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {/* Name */}
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-gray-900 mb-1">
+                Your name
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
+                }}
+                className={`input${errors.name ? " input--error" : ""}`}
+                placeholder="First and last name"
+              />
+              {errors.name && (
+                <p className="text-xs text-red-600 mt-1">{errors.name}</p>
+              )}
+            </div>
+
+            {/* Email */}
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-900 mb-1">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+                }}
+                className={`input${errors.email ? " input--error" : ""}`}
+                placeholder="you@example.com"
+              />
+              {errors.email && (
+                <p className="text-xs text-red-600 mt-1">{errors.email}</p>
+              )}
+            </div>
+
+            {/* Password */}
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-gray-900 mb-1">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (errors.password) setErrors((prev) => ({ ...prev, password: "" }));
+                }}
+                className={`input${errors.password ? " input--error" : ""}`}
+                placeholder="At least 6 characters"
+              />
+              {errors.password && (
+                <p className="text-xs text-red-600 mt-1">{errors.password}</p>
+              )}
+              {!errors.password && (
+                <p className="text-xs text-gray-500 mt-1">
+                  Passwords must be at least 6 characters.
+                </p>
+              )}
+            </div>
+
+            {/* Role */}
+            <div>
+              <label className="block text-sm font-medium text-gray-900 mb-2">
+                I want to
+              </label>
+              <div className="signup-role-selector">
+                <label
+                  className={`signup-role-selector__option ${role === "buyer" ? "signup-role-selector__option--active" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value="buyer"
+                    checked={role === "buyer"}
+                    onChange={() => setRole("buyer")}
+                    className="sr-only"
+                  />
+                  <span className="signup-role-selector__icon">🛒</span>
+                  <span className="signup-role-selector__label">Buy products</span>
+                </label>
+                <label
+                  className={`signup-role-selector__option ${role === "seller" ? "signup-role-selector__option--active" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value="seller"
+                    checked={role === "seller"}
+                    onChange={() => setRole("seller")}
+                    className="sr-only"
+                  />
+                  <span className="signup-role-selector__icon">📦</span>
+                  <span className="signup-role-selector__label">Sell products</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Confirm Password */}
+            <div>
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-900 mb-1">
+                Re-enter password
+              </label>
+              <input
+                id="confirmPassword"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: "" }));
+                }}
+                className={`input${errors.confirmPassword ? " input--error" : ""}`}
+              />
+              {errors.confirmPassword && (
+                <p className="text-xs text-red-600 mt-1">{errors.confirmPassword}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className={`btn btn--primary btn--lg w-full${submitting ? " btn--loading" : ""}`}
+            >
+              {submitting && <span className="btn__spinner" />}
+              {submitting ? "Creating Account..." : "Create Account"}
+            </button>
+          </form>
+
+          <div className="border-t border-gray-200 mt-6 pt-4">
+            <p className="text-sm text-gray-600 text-center">
+              Already have an account?{" "}
+              <Link href="/signin" className="text-[var(--color-primary)] hover:underline hover:text-[var(--color-primary-hover)] font-medium">
+                Sign in
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
