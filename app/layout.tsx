@@ -57,10 +57,12 @@ export default function RootLayout({
           </AppProvider>
         </AuthProvider>
         <Script
-          src="https://dashboard.argide.ai/argide-b2b-widget.iife.js"
+          src="https://dashboard.argide.ai/argide-b2b-copilot.iife.js"
           data-api-url="https://dashboard.argide.ai"
-          data-product-id="prod_e755e441-382e-4156-93ac-56948bd00fbe"
-          data-agent-name="Assistant"
+          data-product-id="prod_ba70c68d-5282-4da1-ba99-c46daddf4fa3"
+          data-width="400"
+          data-position="right"
+          data-trigger="both"
         ></Script>
       </body>
     </html>
